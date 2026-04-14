@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Évaluation Psychologique LSCoFD</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #0a0e14;
+    --card: #111821;
+    --card-border: #1e2a3a;
+    --accent: #d44a3a;
+    --accent-dim: rgba(212,74,58,0.15);
+    --text: #c8d2dc;
+    --text-dim: #667788;
+    --text-bright: #eef2f7;
+    --green: #3aad6b;
+    --green-dim: rgba(58,173,107,0.12);
+    --blue: #3a8fd4;
+    --blue-dim: rgba(58,143,212,0.12);
+    --gold: #d4a03a;
+    --gold-dim: rgba(212,160,58,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Source Sans 3', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(180deg, #0f1520 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--card-border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .badge {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 3px;
+  }
+  .header-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-bright);
+    letter-spacing: 1px;
+  }
+  .header-title span { color: var(--accent); }
+  .header-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .header-time {
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: right;
+  }
+  .header-time .date { color: var(--text); font-weight: 600; }
+
+  /* ===== MAIN ===== */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 24px 60px;
+  }
+
+  /* ===== SECTION LABEL ===== */
+  .section-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .section-label::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: var(--card-border);
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+  }
+
+  /* ===== INFO GRID ===== */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .field input, .field select {
+    width: 100%;
+    background: #0d1119;
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    padding: 8px 11px;
+    color: var(--text-bright);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--blue); }
+  .field select option { background: #111821; }
+
+  /* ===== QUESTION BLOCK ===== */
+  .question {
+    margin-bottom: 10px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    transition: border-color 0.25s;
+  }
+  .question:hover { border-color: #2e3f55; }
+  .question:last-child { margin-bottom: 0; }
+
+  .question-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .q-number {
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .question-text {
+    font-size: 14px;
+    color: var(--text-bright);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* ===== OPTIONS (inline wrapping) ===== */
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 34px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    background: #0d1119;
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    font-size: 13px;
+    user-select: none;
+  }
+  .option:hover {
+    border-color: var(--blue);
+    background: var(--blue-dim);
+    color: var(--text-bright);
+  }
+  .option input[type="radio"],
+  .option input[type="checkbox"] {
+    margin-right: 7px;
+    accent-color: var(--blue);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* ===== TEXTAREA ===== */
+  textarea {
+    width: 100%;
+    min-height: 64px;
+    background: #0d1119;
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    padding: 10px 12px;
+    color: var(--text-bright);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    outline: none;
+    resize: vertical;
+    margin-top: 8px;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--blue); }
+  textarea::placeholder { color: var(--text-dim); }
+
+  /* ===== ALERTS ===== */
+  .alert-box {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    display: none;
+    margin-left: 34px;
+  }
+  .alert-warning {
+    background: var(--gold-dim);
+    border: 1px solid rgba(212,160,58,0.4);
+    color: var(--gold);
+  }
+  .alert-danger {
+    background: var(--accent-dim);
+    border: 1px solid rgba(212,74,58,0.4);
+    color: var(--accent);
+  }
+
+  /* ===== BUTTONS ===== */
+  .button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #c13d2f; }
+  .btn-primary:disabled { background: #3a3a3a; cursor: not-allowed; transform: none; }
+  .btn-green {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-green:hover { background: #2e9458; }
+  .btn-reset {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--card-border);
+  }
+  .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== LOADING ===== */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 16px;
+    color: var(--blue);
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .loading.active { display: block; }
+
+  @media (max-width: 600px) {
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .options { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<title>Copyright Anger Neo</title>
+    <style>
+        .copyright-container {
+            text-align: center;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 40px;
+            color: #333;
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 5rem; /* Taille imposante */
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #1a1a1a, #4a4a4a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .copyright-text {
+            font-size: 1rem;
+            color: #777;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="copyright-container">
+        <span class="brand-name">LSCoFD</span>
+        <p class="copyright-text">
+            &copy; 2026 Tous droits réservés
+        </p>
+    </div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="badge">LSCoFD</div>
+    <div>
+      <div class="header-title">Évaluation <span>Psychologique</span></div>
+      <div class="header-sub">Formulaire Post-Prise d'Otage</div>
+    </div>
+  </div>
+  <div class="header-time">
+    <div class="date" id="live-date"></div>
+    <div id="live-time"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INFO -->
+  <div class="section-label">Informations</div>
+  <div class="card">
+    <div class="info-grid">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="evaluationDate" name="evaluationDate">
+      </div>
+      <div class="field">
+        <label>Heure</label>
+        <input type="time" id="evaluationTime" name="evaluationTime">
+      </div>
+      <div class="field">
+        <label>Victime (initiales)</label>
+        <input type="text" id="victimName" name="victimName" placeholder="Ex: A.B.">
+      </div>
+      <div class="field">
+        <label>Âge</label>
+        <input type="text" id="age" name="age" placeholder="Âge">
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉTAT PHYSIQUE -->
+  <div class="section-label">État physique et conditions</div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">1</div>
+      <div class="question-text">Blessures ou maltraitance physique ?</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="injuries" value="non"> Aucune</label>
+      <label class="option"><input type="radio" name="injuries" value="mineures"> Mineures</label>
+      <label class="option"><input type="radio" name="injuries" value="importantes"> Importantes</label>
+    </div>
+    <textarea name="injuriesDetails" placeholder="Précisions si nécessaire..."></textarea>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">2</div>
+      <div class="question-text">Conditions de détention :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="checkbox" name="conditions" value="privations"> Privations (eau/nourriture)</label>
+      <label class="option"><input type="checkbox" name="conditions" value="entrave"> Attaché(e)/entravé(e)</label>
+      <label class="option"><input type="checkbox" name="conditions" value="isolement"> Isolement complet</label>
+      <label class="option"><input type="checkbox" name="conditions" value="conditions_difficiles"> Conditions difficiles</label>
+    </div>
+  </div>
+
+  <!-- VIOLENCE -->
+  <div class="section-label">Violence et traumatisme</div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">3</div>
+      <div class="question-text">Niveau de violence subie :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="violence" value="aucune"> Aucune</label>
+      <label class="option"><input type="radio" name="violence" value="menaces"> Menaces verbales</label>
+      <label class="option"><input type="radio" name="violence" value="physique"> Violence physique</label>
+      <label class="option"><input type="radio" name="violence" value="severe"> Violence sévère</label>
+    </div>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">4</div>
+      <div class="question-text">Peur pour votre vie :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="fearDeath" value="non"> Non</label>
+      <label class="option"><input type="radio" name="fearDeath" value="parfois"> Par moments</label>
+      <label class="option"><input type="radio" name="fearDeath" value="constamment"> Constamment</label>
+    </div>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">5</div>
+      <div class="question-text">Empathie envers les ravisseurs :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="empathy" value="non"> Non</label>
+      <label class="option"><input type="radio" name="empathy" value="incertain"> Incertain</label>
+      <label class="option"><input type="radio" name="empathy" value="oui"> Oui</label>
+    </div>
+    <div class="alert-box alert-warning" id="stockholmAlert">⚠️ Possible syndrome de Stockholm — Suivi requis</div>
+  </div>
+
+  <!-- ÉTAT PSYCHOLOGIQUE -->
+  <div class="section-label">État psychologique</div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">6</div>
+      <div class="question-text">État émotionnel actuel :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="checkbox" name="currentState" value="choque"> Choc</label>
+      <label class="option"><input type="checkbox" name="currentState" value="anxieux"> Anxiété</label>
+      <label class="option"><input type="checkbox" name="currentState" value="confus"> Confusion</label>
+      <label class="option"><input type="checkbox" name="currentState" value="engourdi"> Engourdissement</label>
+      <label class="option"><input type="checkbox" name="currentState" value="calme"> Calme</label>
+    </div>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">7</div>
+      <div class="question-text">Symptômes post-traumatiques :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="checkbox" name="symptoms" value="flashbacks"> Flashbacks/pensées intrusives</label>
+      <label class="option"><input type="checkbox" name="symptoms" value="tremblements"> Tremblements/palpitations</label>
+      <label class="option"><input type="checkbox" name="symptoms" value="memoire"> Troubles mémoire</label>
+      <label class="option"><input type="checkbox" name="symptoms" value="aucun"> Aucun symptôme</label>
+    </div>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">8</div>
+      <div class="question-text">Évaluation du risque suicidaire :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="suicidalRisk" value="non"> Aucun</label>
+      <label class="option"><input type="radio" name="suicidalRisk" value="faible"> Faible</label>
+      <label class="option"><input type="radio" name="suicidalRisk" value="moyen"> Moyen</label>
+      <label class="option"><input type="radio" name="suicidalRisk" value="eleve"> Élevé</label>
+    </div>
+    <div class="alert-box alert-danger" id="suicideAlert">🚨 ALERTE : Intervention immédiate requise</div>
+  </div>
+
+  <!-- BESOINS -->
+  <div class="section-label">Besoins immédiats</div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">9</div>
+      <div class="question-text">Assistance médicale :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="medicalAssistance" value="urgente"> Urgente</label>
+      <label class="option"><input type="radio" name="medicalAssistance" value="consultation"> Consultation</label>
+      <label class="option"><input type="radio" name="medicalAssistance" value="non"> Non nécessaire</label>
+    </div>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">10</div>
+      <div class="question-text">Suivi psychologique :</div>
+    </div>
+    <div class="options">
+      <label class="option"><input type="radio" name="followup" value="oui"> Oui, immédiat</label>
+      <label class="option"><input type="radio" name="followup" value="peut_etre"> À réfléchir</label>
+      <label class="option"><input type="radio" name="followup" value="non"> Non</label>
+    </div>
+  </div>
+
+  <div class="question">
+    <div class="question-head">
+      <div class="q-number">11</div>
+      <div class="question-text">Observations cliniques :</div>
+    </div>
+    <textarea name="notes" placeholder="Comportement, langage corporel, éléments marquants..."></textarea>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="loading" id="loadingIndicator">🔄 Génération en cours...</div>
+  <div class="button-group">
+    <button class="btn btn-reset" onclick="resetForm()">Réinitialiser</button>
+    <button class="btn btn-green" onclick="generateReportImage()">📸 Rapport PNG</button>
+    <button class="btn btn-primary" onclick="generatePDF()">📄 Rapport PDF</button>
+  </div>
+</div>
+
+<script>
+// ===== LIVE TIME =====
+function updateTime() {
+  const now = new Date();
+  document.getElementById('live-date').textContent = now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('live-time').textContent = now.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// Defaults
+document.getElementById('evaluationDate').valueAsDate = new Date();
+document.getElementById('evaluationTime').value = new Date().toTimeString().substring(0,5);
+
+// ===== ALERTES =====
+document.querySelectorAll('input[name="empathy"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.getElementById('stockholmAlert').style.display =
+      (this.value === 'oui' || this.value === 'incertain') ? 'block' : 'none';
+  });
+});
+document.querySelectorAll('input[name="suicidalRisk"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.getElementById('suicideAlert').style.display =
+      (this.value === 'moyen' || this.value === 'eleve') ? 'block' : 'none';
+  });
+});
+
+// ===== FORM VALUES =====
+function getFormValues() {
+  const data = {};
+  const names = ['injuries','conditions','violence','fearDeath','empathy','currentState','symptoms','suicidalRisk','medicalAssistance','followup'];
+  names.forEach(name => {
+    const radios = document.querySelectorAll(`input[name="${name}"][type="radio"]`);
+    if (radios.length) {
+      radios.forEach(r => { if (r.checked) data[name] = r.value; });
+      return;
+    }
+    const checks = document.querySelectorAll(`input[name="${name}"][type="checkbox"]`);
+    if (checks.length) {
+      const vals = [];
+      checks.forEach(c => { if (c.checked) vals.push(c.value); });
+      if (vals.length) data[name] = vals;
+    }
+  });
+  data.evaluationDate  = document.getElementById('evaluationDate').value;
+  data.evaluationTime  = document.getElementById('evaluationTime').value;
+  data.victimName      = document.getElementById('victimName').value;
+  data.age             = document.getElementById('age').value;
+  data.injuriesDetails = document.querySelector('textarea[name="injuriesDetails"]').value;
+  data.notes           = document.querySelector('textarea[name="notes"]').value;
+  return data;
+}
+
+// ===== RISK CALC =====
+function calcRisk(data) {
+  let riskScore = 0;
+  const warnings = [];
+  if (data.injuries === 'importantes')  { riskScore += 3; warnings.push('Blessures importantes'); }
+  if (Array.isArray(data.conditions) && data.conditions.includes('privations')) { riskScore += 2; warnings.push('Privations'); }
+  if (data.violence === 'physique')     { riskScore += 3; warnings.push('Violence physique'); }
+  if (data.violence === 'severe')       { riskScore += 4; warnings.push('Violence severe'); }
+  if (data.fearDeath === 'constamment') { riskScore += 3; warnings.push('Peur constante'); }
+  if (data.empathy === 'oui')           { riskScore += 2; warnings.push('Syndrome de Stockholm possible'); }
+  if (Array.isArray(data.symptoms) && data.symptoms.includes('flashbacks')) { riskScore += 2; warnings.push('Flashbacks'); }
+  if (data.suicidalRisk === 'eleve')    { riskScore += 5; warnings.push('RISQUE SUICIDAIRE ELEVE'); }
+  if (data.suicidalRisk === 'moyen')    { riskScore += 3; warnings.push('Risque suicidaire moyen'); }
+  const riskLevel = riskScore <= 5 ? 'FAIBLE' : riskScore <= 10 ? 'MODERE' : 'ELEVE';
+  return { riskScore, riskLevel, warnings };
+}
+
+// ===== PDF GENERATION =====
+function generatePDF() {
+  document.getElementById('loadingIndicator').classList.add('active');
+  const data = getFormValues();
+  const { riskScore, riskLevel, warnings } = calcRisk(data);
+  const conditionsText   = Array.isArray(data.conditions)   ? data.conditions.join(', ')   : data.conditions   || 'N/A';
+  const currentStateText = Array.isArray(data.currentState) ? data.currentState.join(', ') : data.currentState || 'N/A';
+  const symptomsText     = Array.isArray(data.symptoms)     ? data.symptoms.join(', ')     : data.symptoms     || 'N/A';
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let y;
+  const lineHeight  = 5;
+  const leftMargin  = 15;
+  const rightMargin = 105;
+
+  // --- Header bar ---
+  doc.setFillColor(44, 62, 80);
+  doc.rect(0, 0, 210, 25, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(14); doc.setFont(undefined, 'bold');
+  doc.text("RAPPORT D'EVALUATION PSYCHOLOGIQUE", 105, 10, { align:'center' });
+  doc.setFontSize(8); doc.setFont(undefined, 'normal');
+  doc.text('LSCoFD - Document confidentiel', 105, 16, { align:'center' });
+  const now = new Date();
+  doc.text(`Genere le ${now.toLocaleDateString('fr-FR')} a ${now.toLocaleTimeString('fr-FR')}`, 105, 21, { align:'center' });
+  doc.setTextColor(0, 0, 0);
+
+  // ===== COLONNE GAUCHE =====
+  y = 32;
+  // Informations générales
+  doc.setFillColor(236,240,241); doc.rect(leftMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('INFORMATIONS GENERALES', leftMargin+2, y+3.5);
+  y += 7; doc.setFontSize(8); doc.setFont(undefined,'normal');
+  doc.text(`Date: ${data.evaluationDate||'N/A'}  Heure: ${data.evaluationTime||'N/A'}`, leftMargin, y); y += lineHeight;
+  doc.text(`Victime: ${data.victimName||'N/A'} (${data.age||'N/A'} ans)`, leftMargin, y); y += 8;
+
+  // Niveau de risque
+  doc.setFillColor(236,240,241); doc.rect(leftMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('NIVEAU DE RISQUE', leftMargin+2, y+3.5);
+  y += 7; doc.setFontSize(8);
+  if      (riskLevel==='ELEVE')  doc.setTextColor(220,53,69);
+  else if (riskLevel==='MODERE') doc.setTextColor(255,193,7);
+  else                           doc.setTextColor(40,167,69);
+  doc.setFont(undefined,'bold'); doc.text(`${riskLevel} (Score: ${riskScore}/20)`, leftMargin, y);
+  doc.setTextColor(0,0,0); doc.setFont(undefined,'normal');
+  if (warnings.length) {
+    y += lineHeight+1; doc.setFontSize(7); doc.text('Indicateurs:', leftMargin, y); y += 4;
+    warnings.forEach(w => { doc.text(`- ${w.length>35?w.substring(0,32)+'...':w}`, leftMargin+2, y); y += 4; });
+  }
+  y += 4;
+
+  // État physique
+  doc.setFillColor(236,240,241); doc.rect(leftMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('ETAT PHYSIQUE', leftMargin+2, y+3.5);
+  y += 7; doc.setFontSize(8); doc.setFont(undefined,'normal');
+  doc.text(`Blessures: ${data.injuries||'N/A'}`, leftMargin, y); y += lineHeight;
+  if (data.injuriesDetails) {
+    doc.splitTextToSize(`Details: ${data.injuriesDetails}`, 80).slice(0,2).forEach(line => { doc.text(line, leftMargin, y); y += 4; });
+  }
+  doc.text(`Conditions: ${conditionsText.length>40?conditionsText.substring(0,37)+'...':conditionsText}`, leftMargin, y); y += 7;
+
+  // Violence et traumatisme
+  doc.setFillColor(236,240,241); doc.rect(leftMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('VIOLENCE ET TRAUMATISME', leftMargin+2, y+3.5);
+  y += 7; doc.setFontSize(8); doc.setFont(undefined,'normal');
+  doc.text(`Violence: ${data.violence||'N/A'}`, leftMargin, y); y += lineHeight;
+  doc.text(`Peur pour sa vie: ${data.fearDeath||'N/A'}`, leftMargin, y); y += lineHeight;
+  doc.text(`Empathie ravisseurs: ${data.empathy||'N/A'}`, leftMargin, y);
+  if (data.empathy==='oui') {
+    y += lineHeight; doc.setFontSize(7); doc.setTextColor(133,100,4); doc.setFont(undefined,'bold');
+    doc.text('! Syndrome de Stockholm possible', leftMargin, y);
+    doc.setTextColor(0,0,0); doc.setFont(undefined,'normal'); doc.setFontSize(8);
+  }
+
+  // ===== COLONNE DROITE =====
+  y = 32;
+  // État psychologique
+  doc.setFillColor(236,240,241); doc.rect(rightMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('ETAT PSYCHOLOGIQUE', rightMargin+2, y+3.5);
+  y += 7; doc.setFontSize(8); doc.setFont(undefined,'normal');
+  doc.text(`Etat: ${currentStateText.length>35?currentStateText.substring(0,32)+'...':currentStateText}`, rightMargin, y); y += lineHeight;
+  doc.text(`Symptomes: ${symptomsText.length>35?symptomsText.substring(0,32)+'...':symptomsText}`, rightMargin, y); y += lineHeight;
+  doc.text(`Risque suicidaire: ${data.suicidalRisk||'N/A'}`, rightMargin, y);
+  if (data.suicidalRisk==='eleve'||data.suicidalRisk==='moyen') {
+    y += lineHeight; doc.setFontSize(7); doc.setTextColor(114,28,36); doc.setFont(undefined,'bold');
+    doc.text('! Surveillance requise', rightMargin, y);
+    doc.setTextColor(0,0,0); doc.setFont(undefined,'normal'); doc.setFontSize(8);
+  }
+  y += 7;
+
+  // Besoins et suivi
+  doc.setFillColor(236,240,241); doc.rect(rightMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('BESOINS ET SUIVI', rightMargin+2, y+3.5);
+  y += 7; doc.setFontSize(8); doc.setFont(undefined,'normal');
+  doc.text(`Assistance medicale: ${data.medicalAssistance||'N/A'}`, rightMargin, y); y += lineHeight;
+  doc.text(`Suivi psy: ${data.followup||'N/A'}`, rightMargin, y); y += 7;
+
+  // Recommandations
+  doc.setFillColor(236,240,241); doc.rect(rightMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('RECOMMANDATIONS', rightMargin+2, y+3.5);
+  y += 7; doc.setFontSize(7); doc.setFont(undefined,'normal');
+  const recs = [];
+  if (data.medicalAssistance==='urgente') recs.push('Examen medical immediat');
+  if (data.suicidalRisk==='eleve')        recs.push('INTERVENTION PSY IMMEDIATE');
+  if (data.suicidalRisk==='moyen')        recs.push('Surveillance 24-48h');
+  if (riskScore>=10)                      recs.push('Suivi psy intensif');
+  if (riskScore>=5 && riskScore<10)       recs.push('Suivi psy regulier');
+  if (data.empathy==='oui')               recs.push('Travail sur Stockholm');
+  if (Array.isArray(data.symptoms)&&data.symptoms.includes('flashbacks')) recs.push('Therapie EMDR/TCC');
+  recs.push('Reevaluation 48-72h');
+  recs.push('Contact EMS-SAMS 24/7');
+  recs.slice(0,8).forEach(r => { doc.text(`- ${r}`, rightMargin, y); y += 4; });
+  y += 4;
+
+  // Directives patient
+  doc.setFillColor(232,244,248); doc.rect(rightMargin, y, 85, 5, 'F');
+  doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('DIRECTIVES PATIENT', rightMargin+2, y+3.5);
+  y += 7; doc.setFontSize(7); doc.setFont(undefined,'bold'); doc.text('Immediat (0-24h):', rightMargin, y);
+  y += 4; doc.setFont(undefined,'normal');
+  const imm = ['Repos securise','Hydratation','Contact proche','Eviter alcool'];
+  if (data.medicalAssistance==='urgente') imm.unshift('Urgences medicales');
+  if (data.suicidalRisk==='eleve')        imm.unshift('NE PAS RESTER SEUL');
+  imm.slice(0,5).forEach(i => { doc.text(`- ${i}`, rightMargin, y); y += 3.5; });
+  y += 3; doc.setFont(undefined,'bold'); doc.text('48-72h:', rightMargin, y);
+  y += 4; doc.setFont(undefined,'normal');
+  doc.text('- Consultation psy trauma', rightMargin, y); y += 3.5;
+  doc.text('- Arret travail (1-2 sem.)', rightMargin, y); y += 3.5;
+  doc.text('- Contact EMS-SAMS', rightMargin, y);
+
+  // Observations (pleine largeur)
+  if (data.notes) {
+    y = Math.max(y, 230);
+    doc.setFillColor(236,240,241); doc.rect(leftMargin, y, 180, 5, 'F');
+    doc.setFontSize(9); doc.setFont(undefined,'bold'); doc.text('OBSERVATIONS CLINIQUES', leftMargin+2, y+3.5);
+    y += 7; doc.setFontSize(7); doc.setFont(undefined,'normal');
+    doc.splitTextToSize(data.notes, 175).slice(0,4).forEach(line => { if(y<285){ doc.text(line, leftMargin, y); y+=3.5; }});
+  }
+
+  doc.save(`Rapport_Eval_${data.victimName||'Victime'}_${data.evaluationDate||'date'}.pdf`);
+  setTimeout(() => { document.getElementById('loadingIndicator').classList.remove('active'); alert('✅ Rapport PDF généré avec succès !'); }, 500);
+}
+
+// ===== PNG GENERATION =====
+function generateReportImage() {
+  const data = getFormValues();
+  const { riskScore, riskLevel } = calcRisk(data);
+
+  const reportDiv = document.createElement('div');
+  reportDiv.style.cssText = 'position:absolute;left:-9999px;top:0;width:800px;padding:40px;background:white;font-family:Segoe UI,sans-serif;color:#333;';
+
+  reportDiv.innerHTML = `
+    <div style="background:#2c3e50;color:white;padding:20px;text-align:center;margin-bottom:20px;">
+      <h2 style="margin:0">RAPPORT D'ÉVALUATION PSYCHOLOGIQUE</h2>
+      <p style="margin:5px 0 0;font-size:12px;">LSCoFD - Document Confidentiel</p>
+    </div>
+    <div style="display:flex;gap:20px;">
+      <div style="flex:1;">
+        <h3 style="background:#ecf0f1;padding:5px;font-size:14px;">INFORMATIONS GÉNÉRALES</h3>
+        <p style="font-size:13px;"><b>Victime:</b> ${data.victimName||'N/A'} (${data.age||'N/A'} ans)<br>
+        <b>Date:</b> ${data.evaluationDate||'N/A'} à ${data.evaluationTime||'N/A'}</p>
+        <h3 style="background:#ecf0f1;padding:5px;font-size:14px;">NIVEAU DE RISQUE</h3>
+        <p style="font-size:16px;font-weight:bold;color:${riskLevel==='ELEVE'?'#dc3545':riskLevel==='MODERE'?'#ffc107':'#28a745'}">
+          ${riskLevel} (Score: ${riskScore}/20)</p>
+        <h3 style="background:#ecf0f1;padding:5px;font-size:14px;">ÉTAT PHYSIQUE</h3>
+        <p style="font-size:13px;">Blessures: ${data.injuries||'N/A'}<br>Details: ${data.injuriesDetails||'Aucun'}</p>
+      </div>
+      <div style="flex:1;">
+        <h3 style="background:#ecf0f1;padding:5px;font-size:14px;">ÉTAT PSYCHOLOGIQUE</h3>
+        <p style="font-size:13px;">État: ${Array.isArray(data.currentState)?data.currentState.join(', '):data.currentState||'N/A'}<br>
+        Risque Suicidaire: ${data.suicidalRisk||'N/A'}</p>
+        <h3 style="background:#ecf0f1;padding:5px;font-size:14px;">BESOINS ET SUIVI</h3>
+        <p style="font-size:13px;">Assistance: ${data.medicalAssistance||'N/A'}<br>Suivi: ${data.followup||'N/A'}</p>
+      </div>
+    </div>
+    <div style="margin-top:20px;">
+      <h3 style="background:#ecf0f1;padding:5px;font-size:14px;">OBSERVATIONS CLINIQUES</h3>
+      <p style="font-size:13px;border:1px solid #eee;padding:10px;min-height:60px;">${data.notes||'Aucune observation supplémentaire.'}</p>
+    </div>`;
+
+  document.body.appendChild(reportDiv);
+  html2canvas(reportDiv, { scale:2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `Rapport_Image_${data.victimName||'Victime'}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    document.body.removeChild(reportDiv);
+    alert('✅ Image du rapport générée !');
+  });
+}
+
+// ===== RESET =====
+function resetForm() {
+  document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(i => i.checked = false);
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  document.getElementById('evaluationDate').valueAsDate = new Date();
+  document.getElementById('evaluationTime').value = new Date().toTimeString().substring(0,5);
+  document.getElementById('victimName').value = '';
+  document.getElementById('age').value = '';
+  document.getElementById('stockholmAlert').style.display = 'none';
+  document.getElementById('suicideAlert').style.display  = 'none';
+}
+</script>
+</body>
+</html>
